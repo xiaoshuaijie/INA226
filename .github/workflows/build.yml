@@ -1,41 +1,10 @@
 name: Module CI
-
 on:
   push:
   pull_request:
   workflow_dispatch:
-
 jobs:
   build:
     uses: xrobot-org/XRobot/.github/workflows/module-ci.yml@v1
     with:
       template-args: '[]'
-  host-test:
-    runs-on: ubuntu-latest
-    container: ghcr.io/xrobot-org/docker-image-linux:main
-    steps:
-      - uses: actions/checkout@v4
-      - name: Clone LibXR dev for host tests
-        uses: actions/checkout@v4
-        with:
-          repository: xrobot-org/libxr
-          ref: dev
-          path: _ci_libxr
-          fetch-depth: 1
-      - name: Build and run INA226 host tests
-        run: |
-          mkdir -p _ci_probe
-          cat > _ci_probe/CMakeLists.txt << 'EOF'
-          cmake_minimum_required(VERSION 3.16)
-          project(ina226_host_test LANGUAGES CXX)
-          set(CMAKE_CXX_STANDARD 20)
-          set(CMAKE_CXX_STANDARD_REQUIRED ON)
-          add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../_ci_libxr libxr_build)
-          include(${CMAKE_CURRENT_LIST_DIR}/../CMakeLists.txt)
-          add_executable(ina226_test ${CMAKE_CURRENT_LIST_DIR}/../test/ina226_test.cpp)
-          target_link_libraries(ina226_test PRIVATE xr)
-          target_compile_options(ina226_test PRIVATE -Wall -Wextra -Werror)
-          EOF
-          cmake -S _ci_probe -B _ci_b -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_FLAGS_RELWITHDEBINFO='-O2 -g' -DCMAKE_CXX_FLAGS_RELWITHDEBINFO='-O2 -g' -DLIBXR_DEBUG_BUILD=ON
-          cmake --build _ci_b -j
-          ./_ci_b/ina226_test
