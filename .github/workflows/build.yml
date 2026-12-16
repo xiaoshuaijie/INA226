@@ -36,6 +36,6 @@ jobs:
           target_link_libraries(ina226_test PRIVATE xr)
           target_compile_options(ina226_test PRIVATE -Wall -Wextra -Werror)
           EOF
-          cmake -S _ci_probe -B _ci_b -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLIBXR_DEBUG_BUILD=ON
+          cmake -S _ci_probe -B _ci_b -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_FLAGS_RELWITHDEBINFO='-O2 -g' -DCMAKE_CXX_FLAGS_RELWITHDEBINFO='-O2 -g' -DLIBXR_DEBUG_BUILD=ON
           cmake --build _ci_b -j
           ./_ci_b/ina226_test
